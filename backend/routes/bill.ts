@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { checkOverSpendingForProject, getProjectBillSummaryByProject, updateProjectBilledamount } from "../helpers/project";
 import { addBill, checkDuplicateBill } from "../helpers/bill";
+import { verifyToken, requireRole, AuthRequest } from "../middleware/auth";
 
 
 const billRouter = Router();
 
-billRouter.post('/add_bill', async (req, res) => {
-    let userId = 1;
-    try {  
+billRouter.post('/add_bill', verifyToken, requireRole("clerk"), async (req: AuthRequest, res) => {
+    try {
+        const userId = req.user!.id;
         const { projectId, billNo, billAmount, billDate } = req.body;
 
         console.log('{ projectId, billNo, billAmount, billDate }', { projectId, billNo, billAmount, billDate });
